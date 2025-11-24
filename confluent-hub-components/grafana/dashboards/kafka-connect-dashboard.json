@@ -1,0 +1,90 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Kafka Connect Monitoring",
+    "tags": ["kafka", "connect", "debezium"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Connector Status",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "kafka_connect_connector_task_status{connector=\"pg-connector\"}",
+            "legendFormat": "{{task_id}}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [
+              {
+                "options": {
+                  "1": {
+                    "text": "RUNNING"
+                  },
+                  "0": {
+                    "text": "FAILED"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": 2,
+        "title": "Records Processing Rate",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "rate(kafka_connect_source_task_record_read_total{connector=\"pg-connector\"}[5m])",
+            "legendFormat": "Read - {{task_id}}"
+          },
+          {
+            "expr": "rate(kafka_connect_source_task_record_write_total{connector=\"pg-connector\"}[5m])",
+            "legendFormat": "Write - {{task_id}}"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          }
+        }
+      }
+    ],
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "refresh": "5s"
+  }
+}
